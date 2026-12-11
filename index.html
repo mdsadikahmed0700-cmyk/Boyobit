@@ -1,117 +1,186 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BoyoBit - Demo Trading</title>
+<title>BoyoBit Demo Trading</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#0b1220;color:white}
-header{padding:22px 18px;background:#111c30;font-size:25px;font-weight:bold;color:#22d3a6}
-header small{display:block;font-size:12px;color:#aab5c8;margin-top:6px}
-.container{padding:16px;max-width:600px;margin:auto}
-.card{background:#17243a;padding:18px;border-radius:14px;margin-bottom:15px}
-.muted{color:#aab5c8;font-size:13px}
-.balance{font-size:30px;font-weight:bold;margin-top:8px}
-select,input,button{width:100%;padding:13px;margin-top:10px;border:0;border-radius:9px;font-size:16px}
-select,input{background:#263650;color:white}
-button{background:#22d3a6;color:#07131b;font-weight:bold;cursor:pointer}
-.sell{background:#ff6577}
-.row{display:flex;gap:10px}
-.row button{width:50%}
+body{margin:0;background:#0b1020;color:#fff;font-family:Arial,sans-serif}
+header{padding:20px;background:#121a30;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:bold;color:#36d6a5}
+.tag{font-size:11px;color:#36d6a5;border:1px solid #36d6a5;padding:5px 8px;border-radius:15px}
+main{padding:15px;max-width:700px;margin:auto}
+.card{background:#151f36;padding:17px;border-radius:14px;margin-bottom:15px}
+.muted{color:#9ba9c3;font-size:13px}
+.balance{font-size:30px;font-weight:bold;margin:10px 0}
 h3{margin-top:0}
-footer{text-align:center;color:#aab5c8;padding:20px;font-size:12px}
+button{border:0;border-radius:9px;padding:12px;color:white;font-weight:bold;cursor:pointer}
+.buy{background:#13b981}
+.sell{background:#e64d67}
+input,select{width:100%;padding:13px;margin:8px 0 14px;background:#0b1020;border:1px solid #34415e;color:white;border-radius:8px}
+.coin{display:flex;justify-content:space-between;padding:14px 4px;border-bottom:1px solid #293550}
+.price{font-weight:bold}
+.green{color:#13d69a}
+.red{color:#ff657a}
+.actions{display:flex;gap:10px}
+.actions button{flex:1}
+table{width:100%;font-size:12px;border-collapse:collapse}
+td,th{text-align:left;padding:10px 4px;border-bottom:1px solid #293550}
+.notice{font-size:12px;color:#f5c66b;line-height:1.5}
+nav{display:flex;justify-content:space-around;background:#121a30;padding:15px;position:sticky;bottom:0}
+nav button{background:transparent;color:#9ba9c3}
+nav button.active{color:#36d6a5}
+section{display:none}
+section.active{display:block}
 </style>
 </head>
 <body>
-<header>BoyoBit<small>Trade • Learn • Grow</small></header>
-<div class="container">
-  <div class="card">
-    <div class="muted">Demo Wallet Balance</div>
-    <div class="balance" id="balance">10,000.00 USDT</div>
-    <p class="muted">Virtual money only — no real deposits or withdrawals.</p>
-  </div>
-  <div class="card">
-    <h3>Market Prices</h3>
-    <p>Bitcoin (BTC) <b id="btc">$95,000</b></p>
-    <p>Cardano (ADA) <b id="ada">$0.55</b></p>
-    <p class="muted">Sample prices for practice; not live market data.</p>
-  </div>
-  <div class="card">
-    <h3>Demo Trading</h3>
-    <select id="coin" onchange="updatePrice()">
-      <option value="BTC">Bitcoin (BTC)</option>
-      <option value="ADA">Cardano (ADA)</option>
-    </select>
-    <p class="muted">Sample price</p>
-    <div class="balance" id="price">$95,000</div>
-    <input type="number" id="amount" min="0" step="any" placeholder="Enter amount in USDT">
-    <div class="row">
-      <button onclick="trade('buy')">BUY</button>
-      <button class="sell" onclick="trade('sell')">SELL</button>
-    </div>
-    <p id="message" class="muted" aria-live="polite"></p>
-  </div>
-  <div class="card">
-    <h3>My Assets</h3>
-    <p>BTC: <span id="btcHolding">0</span></p>
-    <p>ADA: <span id="adaHolding">0</span></p>
-  </div>
-  <div class="card">
-    <h3>Trade History</h3>
-    <div id="history" class="muted">No trades yet.</div>
-  </div>
-</div>
-<footer>BoyoBit © 2026<br>Demo Trading Platform</footer>
-<script>
-let balance = 10000;
-let holdings = {BTC: 0, ADA: 0};
-const prices = {BTC: 95000, ADA: 0.55};
+<header>
+<div class="logo">BoyoBit</div>
+<div class="tag">DEMO TRADING</div>
+</header>
 
-function updateDisplay() {
-  document.getElementById('balance').innerText = balance.toFixed(2) + ' USDT';
-  document.getElementById('btcHolding').innerText = holdings.BTC.toFixed(8);
-  document.getElementById('adaHolding').innerText = holdings.ADA.toFixed(4);
+<main>
+<section id="home" class="active">
+<div class="card">
+<div class="muted">Total Demo Balance</div>
+<div class="balance" id="balance">10,000.00 USDT</div>
+<div class="muted">Virtual money only · No real deposits</div>
+</div>
+
+<div class="card">
+<h3>Market Prices</h3>
+<div id="markets"></div>
+<p class="notice">These are sample prices, not live market prices.</p>
+</div>
+</section>
+
+<section id="trade">
+<div class="card">
+<h3>Demo Trade</h3>
+<label class="muted">Select Coin</label>
+<select id="coin">
+<option value="BTC">BTC</option>
+<option value="ETH">ETH</option>
+<option value="BNB">BNB</option>
+<option value="ADA">ADA</option>
+<option value="SOL">SOL</option>
+</select>
+<div class="muted">Current Sample Price</div>
+<div class="balance" id="tradePrice">65000 USDT</div>
+<label class="muted">Amount in USDT</label>
+<input id="amount" type="number" min="1" placeholder="Enter amount">
+<div class="actions">
+<button class="buy" onclick="trade('buy')">BUY</button>
+<button class="sell" onclick="trade('sell')">SELL</button>
+</div>
+<p id="message" class="muted"></p>
+</div>
+</section>
+
+<section id="assets">
+<div class="card">
+<h3>My Assets</h3>
+<div id="assetList"></div>
+</div>
+</section>
+
+<section id="history">
+<div class="card">
+<h3>Trade History</h3>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>Coin</th><th>Type</th><th>Amount</th><th>Price</th></tr></thead>
+<tbody id="historyList"></tbody>
+</table>
+</div>
+</div>
+</section>
+</main>
+
+<nav>
+<button class="active" onclick="showPage('home',this)">Home</button>
+<button onclick="showPage('trade',this)">Trade</button>
+<button onclick="showPage('assets',this)">Assets</button>
+<button onclick="showPage('history',this)">History</button>
+</nav>
+
+<script>
+const prices={BTC:65000,ETH:3500,BNB:600,ADA:0.45,SOL:150};
+let data;
+try{
+ data=JSON.parse(localStorage.getItem("boyobitData"));
+}catch(e){}
+if(!data || typeof data.balance!=="number"){
+ data={balance:10000,assets:{},history:[]};
 }
-function updatePrice() {
-  const coin = document.getElementById('coin').value;
-  document.getElementById('price').innerText = '$' + prices[coin].toLocaleString();
+function save(){
+ localStorage.setItem("boyobitData",JSON.stringify(data));
 }
-function trade(type) {
-  const coin = document.getElementById('coin').value;
-  const amount = Number(document.getElementById('amount').value);
-  const message = document.getElementById('message');
-  if (!Number.isFinite(amount) || amount <= 0) {
-    message.innerText = 'Please enter a valid USDT amount.';
-    return;
-  }
-  const quantity = amount / prices[coin];
-  if (type === 'buy') {
-    if (amount > balance) {
-      message.innerText = 'Insufficient demo USDT balance.';
-      return;
-    }
-    balance -= amount;
-    holdings[coin] += quantity;
-  } else {
-    if (quantity > holdings[coin]) {
-      message.innerText = 'Not enough demo coins to sell.';
-      return;
-    }
-    balance += amount;
-    holdings[coin] -= quantity;
-  }
-  message.innerText = 'Demo trade completed successfully.';
-  const history = document.getElementById('history');
-  if (history.innerText === 'No trades yet.') history.innerHTML = '';
-  const item = document.createElement('p');
-  item.innerText = type.toUpperCase() + ' ' + quantity.toFixed(8) + ' ' + coin + ' — ' + amount.toFixed(2) + ' USDT';
-  history.prepend(item);
-  document.getElementById('amount').value = '';
-  updateDisplay();
+function money(n){
+ return Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 }
-updateDisplay();
-updatePrice();
+function render(){
+ document.getElementById("balance").textContent=money(data.balance)+" USDT";
+ document.getElementById("markets").innerHTML=Object.entries(prices).map(([coin,p])=>
+ `<div class="coin"><b>${coin}/USDT</b><span class="price">${money(p)} USDT</span></div>`
+ ).join("");
+ document.getElementById("assetList").innerHTML=
+ Object.entries(data.assets).filter(([c,q])=>q>0).map(([c,q])=>
+ `<div class="coin"><b>${c}</b><span>${q.toFixed(6)} ${c}</span></div>`
+ ).join("") || '<p class="muted">No assets yet. Make a demo trade.</p>';
+ document.getElementById("historyList").innerHTML=data.history.slice().reverse().map(t=>
+ `<tr><td>${t.coin}</td><td class="${t.type==="BUY"?"green":"red"}">${t.type}</td><td>${money(t.amount)} USDT</td><td>${money(t.price)}</td></tr>`
+ ).join("");
+ updatePrice();
+}
+function updatePrice(){
+ const c=document.getElementById("coin").value;
+ document.getElementById("tradePrice").textContent=money(prices[c])+" USDT";
+}
+document.getElementById("coin").addEventListener("change",updatePrice);
+function trade(type){
+ const c=document.getElementById("coin").value;
+ const amount=Number(document.getElementById("amount").value);
+ const price=prices[c];
+ const qty=amount/price;
+ const held=data.assets[c]||0;
+ const msg=document.getElementById("message");
+ if(!Number.isFinite(amount)||amount<=0){
+ msg.textContent="Please enter a valid amount.";
+ return;
+ }
+ if(type==="buy"){
+ if(amount>data.balance){
+ msg.textContent="Insufficient demo balance.";
+ return;
+ }
+ data.balance-=amount;
+ data.assets[c]=held+qty;
+ }else{
+ if(qty>held){
+ msg.textContent="Not enough "+c+" in your assets.";
+ return;
+ }
+ data.balance+=amount;
+ data.assets[c]=held-qty;
+ }
+ data.history.push({coin:c,type:type.toUpperCase(),amount:amount,price:price,date:Date.now()});
+ save();
+ render();
+ msg.textContent="Demo "+type.toUpperCase()+" successful!";
+ document.getElementById("amount").value="";
+}
+function showPage(id,btn){
+ document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ render();
+}
+render();
 </script>
 </body>
 </html>
