@@ -1,90 +1,99 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BoyoBit Demo Trading</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BoyoBit Live Trading</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:#fff;font-family:Arial,sans-serif}
-header{padding:20px;background:#121a30;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:25px;font-weight:bold;color:#36d6a5}
-.tag{font-size:11px;color:#36d6a5;border:1px solid #36d6a5;padding:5px 8px;border-radius:15px}
-main{padding:15px;max-width:700px;margin:auto}
-.card{background:#151f36;padding:17px;border-radius:14px;margin-bottom:15px}
+body{margin:0;background:#0b1020;color:white;font-family:Arial,sans-serif}
+header{background:#121a30;padding:18px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;color:#36d6a5;font-weight:bold}
+.tag{font-size:11px;color:#36d6a5;border:1px solid #36d6a5;padding:7px;border-radius:15px}
+main{max-width:750px;margin:auto;padding:14px 14px 90px}
+.card{background:#151f36;padding:16px;border-radius:14px;margin-bottom:15px}
 .muted{color:#9ba9c3;font-size:13px}
-.balance{font-size:30px;font-weight:bold;margin:10px 0}
-h3{margin-top:0}
-button{border:0;border-radius:9px;padding:12px;color:white;font-weight:bold;cursor:pointer}
-.buy{background:#13b981}
-.sell{background:#e64d67}
-input,select{width:100%;padding:13px;margin:8px 0 14px;background:#0b1020;border:1px solid #34415e;color:white;border-radius:8px}
-.coin{display:flex;justify-content:space-between;padding:14px 4px;border-bottom:1px solid #293550}
-.price{font-weight:bold}
-.green{color:#13d69a}
-.red{color:#ff657a}
-.actions{display:flex;gap:10px}
-.actions button{flex:1}
-table{width:100%;font-size:12px;border-collapse:collapse}
-td,th{text-align:left;padding:10px 4px;border-bottom:1px solid #293550}
+.balance{font-size:27px;font-weight:bold;margin:10px 0}
+.green{color:#13d69a}.red{color:#ff657a}
+select,input{width:100%;padding:13px;background:#0b1020;color:white;border:1px solid #34415e;border-radius:8px;margin:8px 0 14px}
+button{border:0;border-radius:8px;padding:11px;color:white;font-weight:bold}
+.buy{background:#13b981}.sell{background:#e64d67}
+.actions{display:flex;gap:10px}.actions button{flex:1}
+.coin{display:flex;justify-content:space-between;padding:13px 3px;border-bottom:1px solid #293550}
+.timebuttons{display:flex;gap:8px;margin:12px 0}
+.timebuttons button{flex:1;background:#293550}
+.timebuttons button.active{background:#13b981}
+canvas{width:100%;height:280px;background:#0b1020;border-radius:8px;display:block}
 .notice{font-size:12px;color:#f5c66b;line-height:1.5}
-nav{display:flex;justify-content:space-around;background:#121a30;padding:15px;position:sticky;bottom:0}
-nav button{background:transparent;color:#9ba9c3}
-nav button.active{color:#36d6a5}
 section{display:none}
 section.active{display:block}
+nav{position:fixed;bottom:0;left:0;right:0;background:#121a30;display:flex;justify-content:space-around;padding:14px 3px}
+nav button{background:transparent;color:#9ba9c3}
+nav button.active{color:#36d6a5}
+table{width:100%;font-size:12px;border-collapse:collapse}
+td,th{text-align:left;padding:10px 4px;border-bottom:1px solid #293550}
 </style>
 </head>
 <body>
 <header>
 <div class="logo">BoyoBit</div>
-<div class="tag">DEMO TRADING</div>
+<div class="tag">LIVE MARKET</div>
 </header>
 
 <main>
 <section id="home" class="active">
 <div class="card">
-<div class="muted">Total Demo Balance</div>
+<div class="muted">Demo Balance</div>
 <div class="balance" id="balance">10,000.00 USDT</div>
-<div class="muted">Virtual money only · No real deposits</div>
+<div class="muted">Virtual money only</div>
 </div>
-
 <div class="card">
-<h3>Market Prices</h3>
-<div id="markets"></div>
-<p class="notice">These are sample prices, not live market prices.</p>
+<h3>Live Market Prices</h3>
+<div id="markets">Loading live prices...</div>
+<p class="notice" id="priceStatus">Connecting to Binance...</p>
 </div>
 </section>
 
 <section id="trade">
 <div class="card">
-<h3>Demo Trade</h3>
+<h3>Live Trading Chart</h3>
 <label class="muted">Select Coin</label>
 <select id="coin">
-<option value="BTC">BTC</option>
-<option value="ETH">ETH</option>
-<option value="BNB">BNB</option>
-<option value="ADA">ADA</option>
-<option value="SOL">SOL</option>
+<option value="BTC">BTC / USDT</option>
+<option value="ETH">ETH / USDT</option>
+<option value="BNB">BNB / USDT</option>
+<option value="ADA">ADA / USDT</option>
+<option value="SOL">SOL / USDT</option>
 </select>
-<div class="muted">Current Sample Price</div>
-<div class="balance" id="tradePrice">65000 USDT</div>
+<div class="coin">
+<b id="pair">BTC/USDT</b>
+<b id="tradePrice">Loading...</b>
+</div>
+<div class="timebuttons">
+<button class="active" data-time="15m">15m</button>
+<button data-time="1h">1H</button>
+<button data-time="4h">4H</button>
+</div>
+<div id="ohlc" class="muted">Loading candles...</div>
+<canvas id="chart"></canvas>
+<p class="notice" id="chartStatus">Loading Binance candle data...</p>
+</div>
+
+<div class="card">
+<h3>Demo Buy / Sell</h3>
 <label class="muted">Amount in USDT</label>
-<input id="amount" type="number" min="1" placeholder="Enter amount">
+<input id="amount" type="number" min="1" placeholder="Enter USDT amount">
 <div class="actions">
-<button class="buy" onclick="trade('buy')">BUY</button>
-<button class="sell" onclick="trade('sell')">SELL</button>
+<button class="buy" id="buyBtn">BUY</button>
+<button class="sell" id="sellBtn">SELL</button>
 </div>
 <p id="message" class="muted"></p>
 </div>
 </section>
 
 <section id="assets">
-<div class="card">
-<h3>My Assets</h3>
-<div id="assetList"></div>
-</div>
+<div class="card"><h3>My Assets</h3><div id="assetList"></div></div>
 </section>
 
 <section id="history">
@@ -101,86 +110,203 @@ section.active{display:block}
 </main>
 
 <nav>
-<button class="active" onclick="showPage('home',this)">Home</button>
-<button onclick="showPage('trade',this)">Trade</button>
-<button onclick="showPage('assets',this)">Assets</button>
-<button onclick="showPage('history',this)">History</button>
+<button class="active" data-page="home">Home</button>
+<button data-page="trade">Trade</button>
+<button data-page="assets">Assets</button>
+<button data-page="history">History</button>
 </nav>
 
 <script>
-const prices={BTC:65000,ETH:3500,BNB:600,ADA:0.45,SOL:150};
+const BASE='https://data-api.binance.vision/api/v3/';
+const coins=['BTC','ETH','BNB','ADA','SOL'];
+let prices={};
 let data;
 try{
- data=JSON.parse(localStorage.getItem("boyobitData"));
-}catch(e){}
-if(!data || typeof data.balance!=="number"){
+ data=JSON.parse(localStorage.getItem('boyobitData'));
+ if(!data||typeof data.balance!=='number')throw Error();
+}catch(e){
  data={balance:10000,assets:{},history:[]};
 }
+if(!data.assets)data.assets={};
+if(!Array.isArray(data.history))data.history=[];
+
+let interval='15m';
+let candles=[];
+let loadingChart=false;
+let chart=document.getElementById('chart');
+let ctx=chart.getContext('2d');
+
 function save(){
- localStorage.setItem("boyobitData",JSON.stringify(data));
+ localStorage.setItem('boyobitData',JSON.stringify(data));
 }
 function money(n){
- return Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+ return Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function currentCoin(){
+ return document.getElementById('coin').value;
 }
 function render(){
- document.getElementById("balance").textContent=money(data.balance)+" USDT";
- document.getElementById("markets").innerHTML=Object.entries(prices).map(([coin,p])=>
- `<div class="coin"><b>${coin}/USDT</b><span class="price">${money(p)} USDT</span></div>`
- ).join("");
- document.getElementById("assetList").innerHTML=
+ document.getElementById('balance').textContent=money(data.balance)+' USDT';
+ document.getElementById('markets').innerHTML=coins.map(c=>
+ `<div class="coin"><b>${c}/USDT</b><b>${prices[c]?money(prices[c]):'Loading...'}</b></div>`
+ ).join('');
+ document.getElementById('assetList').innerHTML=
  Object.entries(data.assets).filter(([c,q])=>q>0).map(([c,q])=>
  `<div class="coin"><b>${c}</b><span>${q.toFixed(6)} ${c}</span></div>`
- ).join("") || '<p class="muted">No assets yet. Make a demo trade.</p>';
- document.getElementById("historyList").innerHTML=data.history.slice().reverse().map(t=>
- `<tr><td>${t.coin}</td><td class="${t.type==="BUY"?"green":"red"}">${t.type}</td><td>${money(t.amount)} USDT</td><td>${money(t.price)}</td></tr>`
- ).join("");
- updatePrice();
+ ).join('')||'<p class="muted">No assets yet.</p>';
+ document.getElementById('historyList').innerHTML=data.history.slice().reverse().map(t=>
+ `<tr><td>${t.coin}</td><td class="${t.type==='BUY'?'green':'red'}">${t.type}</td><td>${money(t.amount)}</td><td>${money(t.price)}</td></tr>`
+ ).join('');
+ updateTradePrice();
 }
-function updatePrice(){
- const c=document.getElementById("coin").value;
- document.getElementById("tradePrice").textContent=money(prices[c])+" USDT";
+function updateTradePrice(){
+ const c=currentCoin();
+ document.getElementById('pair').textContent=c+'/USDT';
+ document.getElementById('tradePrice').textContent=prices[c]?money(prices[c])+' USDT':'Loading...';
 }
-document.getElementById("coin").addEventListener("change",updatePrice);
+
+async function getPrices(){
+ try{
+  const response=await fetch(BASE+'ticker/price');
+  if(!response.ok)throw Error('Price request failed');
+  const rows=await response.json();
+  rows.forEach(r=>{
+   const c=r.symbol.replace('USDT','');
+   if(coins.includes(c)&&r.symbol===c+'USDT')prices[c]=Number(r.price);
+  });
+  render();
+  document.getElementById('priceStatus').textContent='Live prices connected · Updated '+new Date().toLocaleTimeString();
+ }catch(e){
+  document.getElementById('priceStatus').textContent='Price connection failed. Retrying...';
+ }
+}
+
+async function getCandles(){
+ if(loadingChart)return;
+ loadingChart=true;
+ const c=currentCoin();
+ try{
+  const url=BASE+'klines?symbol='+c+'USDT&interval='+interval+'&limit=60';
+  const response=await fetch(url);
+  if(!response.ok)throw Error('Candle request failed');
+  const rows=await response.json();
+  candles=rows.map(r=>({
+   time:r[0],open:Number(r[1]),high:Number(r[2]),
+   low:Number(r[3]),close:Number(r[4]),volume:Number(r[5])
+  }));
+  drawChart();
+  document.getElementById('chartStatus').textContent='Live Binance candles · '+c+' / USDT · '+interval;
+ }catch(e){
+  document.getElementById('chartStatus').textContent='Chart connection failed. Please retry.';
+ }finally{
+  loadingChart=false;
+ }
+}
+
+function drawChart(){
+ if(!candles.length)return;
+ const w=chart.clientWidth||340,h=280;
+ const dpr=window.devicePixelRatio||1;
+ chart.width=w*dpr;chart.height=h*dpr;
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.clearRect(0,0,w,h);
+
+ const min=Math.min(...candles.map(c=>c.low));
+ const max=Math.max(...candles.map(c=>c.high));
+ const pad=(max-min)*.12||1;
+ const lo=min-pad,hi=max+pad;
+ const left=5,right=65,top=15,bottom=20;
+ const plotW=w-left-right,plotH=h-top-bottom;
+ const y=v=>top+(hi-v)/(hi-lo)*plotH;
+
+ ctx.font='10px Arial';
+ ctx.strokeStyle='#26334e';
+ ctx.fillStyle='#9ba9c3';
+ for(let i=0;i<=4;i++){
+  const v=hi-(hi-lo)*i/4;
+  const yy=y(v);
+  ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(w-right,yy);ctx.stroke();
+  ctx.fillText(money(v),w-right+5,yy+3);
+ }
+ const step=plotW/candles.length;
+ candles.forEach((c,i)=>{
+  const x=left+i*step+step/2;
+  const up=c.close>=c.open;
+  const color=up?'#13d69a':'#ff657a';
+  ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(x,y(c.high));ctx.lineTo(x,y(c.low));ctx.stroke();
+  const bodyTop=y(Math.max(c.open,c.close));
+  const bodyBottom=y(Math.min(c.open,c.close));
+  ctx.fillRect(x-step*.32,bodyTop,Math.max(2,step*.64),Math.max(1,bodyBottom-bodyTop));
+ });
+ const last=candles[candles.length-1];
+ document.getElementById('ohlc').textContent=
+ 'O: '+money(last.open)+'  H: '+money(last.high)+
+ '  L: '+money(last.low)+'  C: '+money(last.close);
+}
+
+async function changeChart(){
+ await getCandles();
+}
+document.getElementById('coin').addEventListener('change',()=>{
+ updateTradePrice();
+ getCandles();
+});
+document.querySelectorAll('[data-time]').forEach(btn=>{
+ btn.addEventListener('click',()=>{
+  interval=btn.dataset.time;
+  document.querySelectorAll('[data-time]').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  getCandles();
+ });
+});
+
 function trade(type){
- const c=document.getElementById("coin").value;
- const amount=Number(document.getElementById("amount").value);
+ const c=currentCoin();
+ const amount=Number(document.getElementById('amount').value);
  const price=prices[c];
+ const msg=document.getElementById('message');
+ if(!price){msg.textContent='Live price not available.';return;}
+ if(!Number.isFinite(amount)||amount<=0){msg.textContent='Enter a valid amount.';return;}
  const qty=amount/price;
  const held=data.assets[c]||0;
- const msg=document.getElementById("message");
- if(!Number.isFinite(amount)||amount<=0){
- msg.textContent="Please enter a valid amount.";
- return;
- }
- if(type==="buy"){
- if(amount>data.balance){
- msg.textContent="Insufficient demo balance.";
- return;
- }
- data.balance-=amount;
- data.assets[c]=held+qty;
+ if(type==='buy'){
+  if(amount>data.balance){msg.textContent='Insufficient demo balance.';return;}
+  data.balance-=amount;
+  data.assets[c]=held+qty;
  }else{
- if(qty>held){
- msg.textContent="Not enough "+c+" in your assets.";
- return;
+  if(qty>held){msg.textContent='Not enough '+c+' to sell.';return;}
+  data.balance+=amount;
+  data.assets[c]=held-qty;
  }
- data.balance+=amount;
- data.assets[c]=held-qty;
- }
- data.history.push({coin:c,type:type.toUpperCase(),amount:amount,price:price,date:Date.now()});
- save();
- render();
- msg.textContent="Demo "+type.toUpperCase()+" successful!";
- document.getElementById("amount").value="";
+ data.history.push({
+  coin:c,type:type.toUpperCase(),amount,price,date:Date.now()
+ });
+ save();render();
+ msg.textContent='Demo '+type.toUpperCase()+' successful!';
+ document.getElementById('amount').value='';
 }
+
+document.getElementById('buyBtn').addEventListener('click',()=>trade('buy'));
+document.getElementById('sellBtn').addEventListener('click',()=>trade('sell'));
+
 function showPage(id,btn){
- document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
- document.getElementById(id).classList.add("active");
- document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
- btn.classList.add("active");
- render();
+ document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+ if(id==='trade')getCandles();
 }
+document.querySelectorAll('[data-page]').forEach(btn=>{
+ btn.addEventListener('click',()=>showPage(btn.dataset.page,btn));
+});
+
 render();
+getPrices();
+getCandles();
+setInterval(getPrices,5000);
+setInterval(getCandles,30000);
+window.addEventListener('resize',drawChart);
 </script>
 </body>
 </html>
